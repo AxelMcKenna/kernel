@@ -14,4 +14,4 @@ typedef struct {
     float right;
 } RecorderPeaks;
 
-RecorderPeaks recorder_encode_pcm24(const float *samples, uint8_t *bytes, uint32_t frames);
+RecorderPeaks recorder_measure_peaks(const float *samples, uint32_t frames);

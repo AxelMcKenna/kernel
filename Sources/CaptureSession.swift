@@ -14,8 +14,8 @@ final class CaptureSession: @unchecked Sendable {
     }
 
     struct Completion: Sendable {
-        var file: URL?
-        var partialFile: URL?
+        var files: [URL] = []
+        var partialFiles: [URL] = []
         var message: String?
         var seconds: Double = 0
     }
@@ -26,11 +26,11 @@ final class CaptureSession: @unchecked Sendable {
     private var ioProc: AudioDeviceIOProcID?
     private var ioStarted = false
     private var ring: AudioRing?
-    private var writer: WAVFile?
+    private var writer: WAVRecording?
     private var timer: DispatchSourceTimer?
     private var activity: (any NSObjectProtocol)?
     private var format = AudioStreamBasicDescription()
-    private var samples = [Float](repeating: 0, count: WAVFile.bufferFrames * 2)
+    private var samples = [Float](repeating: 0, count: WAVRecording.bufferFrames * 2)
     private var status = Status()
     private var lastSignal: ContinuousClock.Instant?
 
@@ -43,7 +43,7 @@ final class CaptureSession: @unchecked Sendable {
                     ready.resume()
                 } catch {
                     session.releaseHardware()
-                    _ = try? session.writer?.finish()
+                    _ = session.writer?.finish()
                     ready.resume(throwing: error)
                 }
             }
@@ -94,6 +94,8 @@ final class CaptureSession: @unchecked Sendable {
               format.mFormatFlags & kAudioFormatFlagIsFloat != 0,
               format.mFormatFlags & kAudioFormatFlagIsBigEndian == 0,
               format.mBitsPerChannel == 32,
+              format.mBytesPerFrame == Self.expectedBytesPerFrame(format),
+              format.mFramesPerPacket == 1,
               format.mChannelsPerFrame == 2,
               format.mSampleRate.isFinite,
               format.mSampleRate >= 1,
@@ -124,7 +126,7 @@ final class CaptureSession: @unchecked Sendable {
             throw CaptureError.file("Couldn’t allocate the audio buffer.")
         }
         self.ring = ring
-        writer = try WAVFile(folder: folder, sampleRate: UInt32(format.mSampleRate))
+        writer = try WAVRecording(folder: folder, sampleRate: UInt32(format.mSampleRate))
         try Self.check(AudioDeviceCreateIOProcIDWithBlock(&ioProc, aggregateID, nil) { _, input, _, _, _ in
             recorder_ring_push(ring.pointer, input)
         }, "Set up capture")
@@ -177,7 +179,7 @@ final class CaptureSession: @unchecked Sendable {
         // Limit each pass so sustained capture can't starve Stop or status updates.
         for _ in 0..<32 {
             let frames = samples.withUnsafeMutableBufferPointer {
-                recorder_ring_read(ring.pointer, $0.baseAddress, UInt32(WAVFile.bufferFrames))
+                recorder_ring_read(ring.pointer, $0.baseAddress, UInt32(WAVRecording.bufferFrames))
             }
             guard frames > 0 else { break }
             let peaks = try writer.append(samples, frames: Int(frames))
@@ -223,13 +225,12 @@ final class CaptureSession: @unchecked Sendable {
             status.seconds = Double(writer.framesWritten) / Double(writer.sampleRate)
         }
         var completion = Completion(message: message, seconds: status.seconds)
-        do {
-            completion.file = try writer?.finish()
-        } catch {
-            if writer?.hasSignal == true {
-                completion.partialFile = writer?.temporaryURL
+        if let files = writer?.finish() {
+            completion.files = files.saved
+            completion.partialFiles = files.partial
+            if let errorMessage = files.errorMessage {
+                completion.message = errorMessage
             }
-            completion.message = error.localizedDescription
         }
         writer = nil
         status.completion = completion
@@ -262,6 +263,11 @@ final class CaptureSession: @unchecked Sendable {
             ProcessInfo.processInfo.endActivity(activity)
             self.activity = nil
         }
+    }
+
+    private static func expectedBytesPerFrame(_ format: AudioStreamBasicDescription) -> UInt32 {
+        let planar = format.mFormatFlags & kAudioFormatFlagIsNonInterleaved != 0
+        return UInt32(MemoryLayout<Float>.size) * (planar ? 1 : format.mChannelsPerFrame)
     }
 
     private static func address(_ selector: AudioObjectPropertySelector) -> AudioObjectPropertyAddress {

@@ -1,6 +1,6 @@
 # Kernel
 
-Record the stereo master from Rekordbox on macOS while listening through your usual output, including Bluetooth headphones. The recorder uses a private Core Audio tap for Rekordbox and saves 24-bit stereo WAV files locally.
+Record the stereo master from Rekordbox on macOS while listening through your usual output, including Bluetooth headphones. The recorder uses a private Core Audio tap for Rekordbox and saves 32-bit float stereo WAV files locally. The file preserves samples from the tap at its native sample rate, including peaks above full scale.
 
 ## Build
 
@@ -21,7 +21,7 @@ The checked-in project can be regenerated with `xcodegen generate` if the target
 
 The app records audio made available by macOS from the Rekordbox process. Availability can vary by streaming service and playback configuration. An external mixer that creates its master outside the Mac needs a separate recording feed.
 
-At 48 kHz the app writes roughly 1 GB per hour. If the recording reaches WAV’s size limit, it saves the audio so far and lets you start a fresh file. An interruption can produce a partial recording. The app reports where to find it when a file is available.
+At 48 kHz the app writes about 1.38 GB per hour. At the WAV size limit Kernel continues recording in a new file, about every 3 hours 6 minutes at 48 kHz. Split sets are saved as numbered parts. Use **Reveal in Finder** to find all saved parts and any partial files after an interruption.
 
 ## Checks
 
@@ -32,4 +32,4 @@ xcodebuild -project Kernel.xcodeproj -scheme Kernel \
   -destination 'platform=macOS,arch=arm64' test
 ```
 
-The optional two-hour WAV test writes about 2.1 GB to temporary storage and removes the file afterward. Set `RECORDER_RUN_LONG_TEST=1` in the scheme’s Test environment to run it. It exercises the writer with synthetic samples and finishes faster than real time. Verify the live tap separately with your Rekordbox setup.
+The optional two-hour WAV test writes about 2.76 GB to temporary storage and removes the file afterward. Set `RECORDER_RUN_LONG_TEST=1` in the scheme’s Test environment to run it. It exercises the writer with synthetic samples and finishes faster than real time. Verify the live tap separately with your Rekordbox setup.

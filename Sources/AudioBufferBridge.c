@@ -89,19 +89,16 @@ bool recorder_ring_failed(RecorderRing *ring) {
     return atomic_load_explicit(&ring->failed, memory_order_acquire);
 }
 
-RecorderPeaks recorder_encode_pcm24(const float *samples, uint8_t *bytes, uint32_t frames) {
+RecorderPeaks recorder_measure_peaks(const float *samples, uint32_t frames) {
     RecorderPeaks peaks = {0};
-    for (size_t index = 0; index < (size_t)frames * 2; index++) {
-        float sample = isfinite(samples[index]) ? samples[index] : 0;
-        float scaled = fmaxf(-8388608.0f, fminf(8388607.0f, sample * 8388608.0f));
-        int32_t quantized = (int32_t)lrintf(scaled);
-        uint32_t bits = (uint32_t)quantized;
-        bytes[index * 3] = (uint8_t)bits;
-        bytes[index * 3 + 1] = (uint8_t)(bits >> 8);
-        bytes[index * 3 + 2] = (uint8_t)(bits >> 16);
-        float *peak = index % 2 == 0 ? &peaks.left : &peaks.right;
-        if (quantized != 0) {
-            *peak = fmaxf(*peak, fabsf(sample));
+    for (uint32_t frame = 0; frame < frames; frame++) {
+        float left = samples[frame * 2];
+        float right = samples[frame * 2 + 1];
+        if (isfinite(left)) {
+            peaks.left = fmaxf(peaks.left, fabsf(left));
+        }
+        if (isfinite(right)) {
+            peaks.right = fmaxf(peaks.right, fabsf(right));
         }
     }
     return peaks;

@@ -5,7 +5,6 @@ enum CaptureError: LocalizedError {
     case unsupportedFormat
     case formatChanged
     case bufferInterrupted
-    case wavLimit
     case coreAudio(String, Int32)
     case file(String)
 
@@ -19,8 +18,6 @@ enum CaptureError: LocalizedError {
             "Rekordbox’s audio format changed. Check your Bluetooth connection before starting a new recording."
         case .bufferInterrupted:
             "Audio capture was interrupted. Check the audio output and available disk space before recording again."
-        case .wavLimit:
-            "This recording reached the WAV file size limit. Start a new recording to continue."
         case let .coreAudio(step, status):
             "\(step) failed (\(status)). Check System Audio Recording access in System Settings, then try again."
         case let .file(message):

@@ -32,7 +32,7 @@ struct RecorderView: View {
                     .font(.subheadline)
             }
             Spacer()
-            Text("Stereo WAV")
+            Text("32-bit float WAV")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -86,9 +86,12 @@ struct RecorderView: View {
                     .accessibilityHidden(true)
             }
             Spacer()
-            if let file = model.completion?.file ?? model.completion?.partialFile {
-                Button("Reveal in Finder") {
-                    NSWorkspace.shared.activateFileViewerSelecting([file])
+            if let completion = model.completion {
+                let files = completion.files + completion.partialFiles
+                if !files.isEmpty {
+                    Button("Reveal in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting(files)
+                    }
                 }
             }
         }
@@ -96,8 +99,8 @@ struct RecorderView: View {
 
     private var feedback: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let filename = model.completion?.file?.lastPathComponent {
-                Label(filename, systemImage: "checkmark.circle")
+            if let savedLabel {
+                Label(savedLabel, systemImage: "checkmark.circle")
                     .font(.subheadline.weight(.medium))
                     .textSelection(.enabled)
             }
@@ -118,7 +121,7 @@ struct RecorderView: View {
     }
 
     private func meter(_ name: String, shortLabel: String, level: Float) -> some View {
-        let db = 20 * log10(Double(max(level, 0.001)))
+        let db = 20 * log10(Double(level))
         let fraction = CGFloat(min(max((db + 60) / 60, 0), 1))
         return HStack(spacing: 8) {
             Text(shortLabel)
@@ -148,7 +151,7 @@ struct RecorderView: View {
     private var phaseLabel: String {
         switch model.phase {
         case .idle:
-            if model.completion?.file != nil { return "Saved" }
+            if savedLabel != nil { return "Saved" }
             return model.sourceAvailable ? "Ready" : "Waiting"
         case .starting: return "Starting"
         case .recording: return "Recording"
@@ -158,11 +161,16 @@ struct RecorderView: View {
 
     private var phaseIcon: String {
         switch model.phase {
-        case .idle: model.completion?.file == nil ? "circle" : "checkmark.circle.fill"
+        case .idle: savedLabel == nil ? "circle" : "checkmark.circle.fill"
         case .starting: "circle.dotted"
         case .recording: "circle.fill"
         case .saving: "arrow.down.circle"
         }
+    }
+
+    private var savedLabel: String? {
+        guard let files = model.completion?.files, let first = files.first else { return nil }
+        return files.count == 1 ? first.lastPathComponent : "\(files.count) WAV files saved"
     }
 
     private var feedbackMessage: String? {
@@ -175,14 +183,15 @@ struct RecorderView: View {
             }
             return model.status.quiet ? "No recent signal. Check your Rekordbox output if music is playing." : nil
         case .saving:
-            return "Finishing your WAV file."
+            return "Finishing your recording."
         case .idle:
             if let error = model.startupError { return error }
             if let completion = model.completion {
-                if completion.partialFile != nil {
-                    return "The recording could not be finalized. A partial file is available in Finder. \(completion.message ?? "")"
+                if !completion.partialFiles.isEmpty {
+                    return ["Some audio remains in partial files. Use Reveal in Finder to locate them.",
+                            completion.message].compactMap { $0 }.joined(separator: " ")
                 }
-                if completion.file != nil { return completion.message }
+                if !completion.files.isEmpty { return completion.message }
                 if let message = completion.message { return "\(message) No audio was saved." }
                 return "No audio was saved. Check the meters and macOS System Audio Recording permission before trying again."
             }
