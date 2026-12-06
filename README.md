@@ -1,35 +1,47 @@
 # Kernel
 
-Record the stereo master from Rekordbox on macOS while listening through your usual output, including Bluetooth headphones. The recorder uses a private Core Audio tap for Rekordbox and saves 32-bit float stereo WAV files locally. The file preserves samples from the tap at its native sample rate, including peaks above full scale.
+![Warm orange stereo waveforms on a charcoal background](docs/kernel-banner.svg)
 
-## Build
+**A macOS recorder for your Rekordbox sets.**
 
-Requires macOS 14.2 or later and Xcode.
+Kernel records the stereo mix from Rekordbox and saves it locally as a **32-bit float WAV** at the capture sample rate. Keep listening through your usual output, including Bluetooth headphones.
 
-1. Open `Kernel.xcodeproj` in Xcode.
-2. Select the **Kernel** scheme and **My Mac**.
-3. Run the scheme. To keep the app, use **Product → Show Build Folder in Finder** and copy **Kernel.app** from the build products to Applications.
+## Record your first set
 
-The checked-in project can be regenerated with `xcodegen generate` if the target configuration or source file list changes.
+1. **Route the master.** In Rekordbox, go to **Preferences → Audio** and select the output you listen through. On the **Input/Output** tab, set **Output channels → Master Output** to its stereo pair.
+2. **Start recording.** Play a track in Rekordbox, open Kernel, and click **Record** or press **⌘R**. Allow system audio recording if macOS prompts you.
+3. **Check the signal.** Confirm both meters move and you can still hear the mix. Make a short test with the same output and streaming service you’ll use for the set.
+4. **Save and listen back.** Click **Stop and Save** or press **⌘R** again. Use **Reveal in Finder** to open your recording and check that it contains the master mix.
 
-## Record a set
+Recordings live in `~/Music/DJ Set Recordings`.
 
-1. Connect your Bluetooth headphones and start playback in Rekordbox. Route Rekordbox’s stereo master to the output you use for listening.
-2. Open Kernel and click **Record**. If macOS asks, allow system audio recording. You can also check access in **System Settings → Privacy & Security → Screen & System Audio Recording**. If macOS asks you to relaunch after granting access, quit and reopen the recorder.
-3. Make a short test recording with the source you’ll use for your set. Check that both meters respond, click **Stop and Save**, then play the WAV from **Reveal in Finder**. Check that the file contains the stereo master you expect, especially if Rekordbox also sends a cue feed.
-4. Click **Record** to start the set and **Stop and Save** when finished. The keyboard shortcut for both actions is **⌘R**. Files are saved in **Music → DJ Set Recordings**.
+> [!TIP]
+> If the meters stay flat while music plays, check **System Settings → Privacy & Security → Screen & System Audio Recording**. Relaunch Kernel if macOS asks after you grant access.
 
-The app records audio made available by macOS from the Rekordbox process. Availability can vary by streaming service and playback configuration. An external mixer that creates its master outside the Mac needs a separate recording feed.
+## What goes into the file
 
-At 48 kHz the app writes about 1.38 GB per hour. At the WAV size limit Kernel continues recording in a new file, about every 3 hours 6 minutes at 48 kHz. Split sets are saved as numbered parts. Use **Reveal in Finder** to find all saved parts and any partial files after an interruption.
+| | |
+| --- | --- |
+| **Audio** | Stereo audio delivered by the Rekordbox Core Audio tap, at its capture sample rate. |
+| **Format** | 32-bit float WAV preserves the tap’s sample values, including peaks above 0 dBFS. |
+| **Disk space** | About **1.38 GB per hour** at 48 kHz. |
+| **Long sets** | Kernel continues into numbered WAV parts at the file size limit, about every **3 hours 6 minutes** at 48 kHz. **Reveal in Finder** selects the parts together. |
 
-## Checks
+Streaming compression or clipping already present in the mix carries through to the recording. Capture availability can vary by streaming service and output configuration. If an external mixer makes the master outside the Mac, you’ll need a separate recording feed. For setups with a cue feed, listen back to the test file to confirm it contains the mix you expect.
 
-Run **Product → Test** in Xcode, or:
+## Build and run
+
+Requires **macOS 14.2 or later** and Xcode with Swift 6 support.
+
+1. Open [Kernel.xcodeproj](Kernel.xcodeproj) in Xcode.
+2. Select the **Kernel** scheme and **My Mac**, then choose **Product → Run**.
+3. To keep the app, use **Product → Show Build Folder in Finder** and copy `Kernel.app` from the build products to Applications.
+
+Run **Product → Test** in Xcode, or run this command on an Apple silicon Mac.
 
 ```sh
 xcodebuild -project Kernel.xcodeproj -scheme Kernel \
   -destination 'platform=macOS,arch=arm64' test
 ```
 
-The optional two-hour WAV test writes about 2.76 GB to temporary storage and removes the file afterward. Set `RECORDER_RUN_LONG_TEST=1` in the scheme’s Test environment to run it. It exercises the writer with synthetic samples and finishes faster than real time. Verify the live tap separately with your Rekordbox setup.
+Set `RECORDER_RUN_LONG_TEST=1` in the scheme’s Test environment to run the two-hour synthetic WAV test. It uses approximately 2.76 GB of temporary storage and finishes faster than real time. Use `xcodegen generate` if the project configuration or source file list changes.
