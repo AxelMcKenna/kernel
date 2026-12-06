@@ -1,8 +1,6 @@
 # Kernel
 
-![Warm orange stereo waveforms on a charcoal background](docs/kernel-banner.svg)
-
-**A macOS recorder for your Rekordbox sets.**
+![Kernel. Record your Rekordbox sets in 32-bit float WAV on macOS.](docs/kernel-banner.svg)
 
 Kernel records the stereo mix from Rekordbox and saves it locally as a **32-bit float WAV** at the capture sample rate. Keep listening through your usual output, including Bluetooth headphones.
 

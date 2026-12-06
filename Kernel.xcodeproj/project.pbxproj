@@ -16,6 +16,7 @@
 		B623CCF267775B01CDC879D4 /* CaptureError.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5CC9B5ADF49D2A8E228439B /* CaptureError.swift */; };
 		C62CC1E05F0F5CD7CA7065ED /* RecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3931A3BA5C3F842D16679F0C /* RecorderView.swift */; };
 		E9A232FF3F4119AFDE9C6156 /* KernelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 305B0C2B5B52EFB411940016 /* KernelApp.swift */; };
+		FD6D48F1A3801D03876AA73D /* KernelIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = E53036435C76B14430BDE3A2 /* KernelIcon.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -40,6 +41,7 @@
 		A6E5907652D61295D963FD9B /* AudioBufferBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = AudioBufferBridge.c; sourceTree = "<group>"; };
 		B4F562964096EC4DD624AD87 /* RecorderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderModel.swift; sourceTree = "<group>"; };
 		B5CC9B5ADF49D2A8E228439B /* CaptureError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureError.swift; sourceTree = "<group>"; };
+		E53036435C76B14430BDE3A2 /* KernelIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = KernelIcon.icns; sourceTree = "<group>"; };
 		EC64B61105D3ABE20ED1A2B4 /* WAVFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAVFile.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -70,6 +72,7 @@
 				B5CC9B5ADF49D2A8E228439B /* CaptureError.swift */,
 				3E4CCB0A195EE363B3128DE7 /* CaptureSession.swift */,
 				305B0C2B5B52EFB411940016 /* KernelApp.swift */,
+				E53036435C76B14430BDE3A2 /* KernelIcon.icns */,
 				B4F562964096EC4DD624AD87 /* RecorderModel.swift */,
 				3931A3BA5C3F842D16679F0C /* RecorderView.swift */,
 				EC64B61105D3ABE20ED1A2B4 /* WAVFile.swift */,
@@ -94,6 +97,7 @@
 			buildConfigurationList = 4757177F2383BFD3F8BEC1D0 /* Build configuration list for PBXNativeTarget "Kernel" */;
 			buildPhases = (
 				27624E64890AD6E565D0441B /* Sources */,
+				9C4F0CE29CFD4C8EB68566C5 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -160,6 +164,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9C4F0CE29CFD4C8EB68566C5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD6D48F1A3801D03876AA73D /* KernelIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		27624E64890AD6E565D0441B /* Sources */ = {
